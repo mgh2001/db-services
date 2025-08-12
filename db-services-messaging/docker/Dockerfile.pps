@@ -1,0 +1,35 @@
+FROM eclipse-temurin:17-jdk AS builder
+
+WORKDIR /app
+
+# Install Maven
+RUN apt-get update && apt-get install -y maven
+
+# Copy the entire project
+COPY . .
+
+# Build common library first
+RUN cd common && mvn clean install -DskipTests
+
+# Build PPS service
+RUN cd pps-service && mvn clean package spring-boot:repackage -DskipTests
+
+
+
+# Create runtime image
+FROM eclipse-temurin:17-jre
+
+WORKDIR /app
+
+# Copy the built JAR
+COPY --from=builder /app/pps-service/target/pps-service-1.0.0.jar app.jar
+
+# Expose port
+EXPOSE 8080
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=60s --retries=3 \
+  CMD curl -f http://localhost:8080/actuator/health || exit 1
+
+# Run the application
+ENTRYPOINT ["java", "-jar", "app.jar"] 

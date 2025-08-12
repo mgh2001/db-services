@@ -1,0 +1,110 @@
+@startuml
+' --- Layout & Styling for better preview ---
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam Shadowing true
+skinparam RoundCorner 12
+skinparam ArrowThickness 1.2
+skinparam wrapWidth 220
+skinparam maxMessageSize 120
+
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #9CA3AF
+}
+
+skinparam component {
+  BackgroundColor #F9FAFB
+  BorderColor #6B7280
+  FontColor #111827
+  BackgroundColor<<app>> #EEF2FF
+  BorderColor<<app>> #4F46E5
+  BackgroundColor<<controller>> #ECFEFF
+  BorderColor<<controller>> #0891B2
+  BackgroundColor<<service>> #F0FDF4
+  BorderColor<<service>> #10B981
+  BackgroundColor<<routes>> #FFF7ED
+  BorderColor<<routes>> #F97316
+  BackgroundColor<<shared>> #F5F3FF
+  BorderColor<<shared>> #7C3AED
+}
+
+left to right direction
+
+title Building Block Level-2
+
+'=== Actors & Platform ===
+actor Client
+queue "ActiveMQ Broker\n(JMS)" as AMQ <<jms>>
+
+'=== PPS Service ===
+package "PPS Service" {
+  [PpsApplication] <<app>>
+  [PaymentController] <<controller>>
+  [PaymentService] <<service>>
+  [PaymentRoutes] <<routes>>
+}
+
+'=== BS Service ===
+package "BS Service" {
+  [BsApplication] <<app>>
+  [BrokerRoutes] <<routes>>
+}
+
+'=== FCS Service ===
+package "FCS Service" {
+  [FcsApplication] <<app>>
+  [FraudCheckRoutes] <<routes>>
+  [BlacklistService] <<service>>
+}
+
+'=== Common Library ===
+package "Common Library" {
+  [Domain Models] <<shared>>
+  [JAXB Adapters] <<shared>>
+  [Camel Config] <<shared>>
+}
+
+'=== Interactions ===
+Client --> PaymentController : REST (JSON)
+PaymentController --> PaymentService : validate/auth
+PaymentService --> PaymentRoutes : send & await
+
+PaymentRoutes --> AMQ : pps.bs.queue (JSON)
+AMQ --> BrokerRoutes : pps.bs.queue
+
+BrokerRoutes --> AMQ : bs.fcs.queue (XML)
+AMQ --> FraudCheckRoutes : bs.fcs.queue
+
+FraudCheckRoutes --> BlacklistService : check()
+BlacklistService --> FraudCheckRoutes : result
+
+FraudCheckRoutes --> AMQ : fcs.bs.queue (XML)
+AMQ --> BrokerRoutes : fcs.bs.queue
+
+BrokerRoutes --> AMQ : bs.pps.queue (JSON)
+AMQ --> PaymentRoutes : bs.pps.queue
+
+PaymentRoutes --> PaymentService : deliver result
+PaymentService --> PaymentController : build response
+PaymentController --> Client : 200 (JSON)
+
+'=== Dependencies to Common ===
+PaymentRoutes ..> [Domain Models]
+BrokerRoutes  ..> [Domain Models]
+FraudCheckRoutes ..> [Domain Models]
+FraudCheckRoutes ..> [JAXB Adapters]
+PaymentRoutes ..> [Camel Config]
+BrokerRoutes  ..> [Camel Config]
+FraudCheckRoutes ..> [Camel Config]
+
+legend right
+  <b>Legend</b>
+  <<app>> Spring Boot entry point
+  <<controller>> REST controller
+  <<service>> Application service
+  <<routes>> Apache Camel routes
+  <<shared>> Shared library types/config
+  <<jms>> JMS queue (ActiveMQ)
+endlegend
+@enduml

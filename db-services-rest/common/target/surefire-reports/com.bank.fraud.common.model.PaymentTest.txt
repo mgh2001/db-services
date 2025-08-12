@@ -1,0 +1,43 @@
+-------------------------------------------------------------------------------
+Test set: com.bank.fraud.common.model.PaymentTest
+-------------------------------------------------------------------------------
+Tests run: 14, Failures: 3, Errors: 0, Skipped: 0, Time elapsed: 0.013 s <<< FAILURE! -- in com.bank.fraud.common.model.PaymentTest
+com.bank.fraud.common.model.PaymentTest.shouldBeEqualWithSameTransactionId -- Time elapsed: 0.003 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: com.bank.fraud.common.model.Payment@3dddefd8<Payment{transactionId='b61b85b3-ac57-4ef8-95e9-b648dfe470c8', payerName='John Doe', payerBank='Chase Bank', payerCountryCode='USA', payeeName='Jane Smith', payeeBank='Wells Fargo', payeeCountryCode='USA', amount=1000.50, currency='USD'}> but was: com.bank.fraud.common.model.Payment@160ac7fb<Payment{transactionId='b61b85b3-ac57-4ef8-95e9-b648dfe470c8', payerName='John Doe', payerBank='Chase Bank', payerCountryCode='USA', payeeName='Jane Smith', payeeBank='Wells Fargo', payeeCountryCode='USA', amount=1000.50, currency='USD'}>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:182)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:177)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1145)
+	at com.bank.fraud.common.model.PaymentTest.shouldBeEqualWithSameTransactionId(PaymentTest.java:77)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+
+com.bank.fraud.common.model.PaymentTest.shouldHandleNullFields -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <null> but was: <70b90c70-d9d0-4c7d-a7da-4991a7511fb0>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertNull.failNotNull(AssertNull.java:50)
+	at org.junit.jupiter.api.AssertNull.assertNull(AssertNull.java:35)
+	at org.junit.jupiter.api.AssertNull.assertNull(AssertNull.java:30)
+	at org.junit.jupiter.api.Assertions.assertNull(Assertions.java:279)
+	at com.bank.fraud.common.model.PaymentTest.shouldHandleNullFields(PaymentTest.java:164)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+
+com.bank.fraud.common.model.PaymentTest.shouldHaveConsistentHashCodeWithEqualObjects -- Time elapsed: 0.001 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: expected: <694069884> but was: <957923719>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at com.bank.fraud.common.model.PaymentTest.shouldHaveConsistentHashCodeWithEqualObjects(PaymentTest.java:138)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+

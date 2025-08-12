@@ -1,0 +1,47 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: pps-service
+  
+  # JMS Configuration for internal messaging
+  jms:
+    pub-sub-domain: false
+
+# ActiveMQ Configuration for internal messaging
+activemq:
+  broker:
+    url: tcp://localhost:61616
+    username: admin
+    password: admin
+
+# PPS Configuration for REST API communication with BS
+pps:
+  bs:
+    url: http://localhost:8081
+    endpoint: /api/v1/broker/process-payment
+
+# Logging Configuration
+logging:
+  level:
+    com.bank.fraud: INFO
+    org.apache.camel: INFO
+    org.apache.activemq: WARN
+    org.springframework.web: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# Management and Monitoring
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    export:
+      prometheus:
+        enabled: true 

@@ -1,0 +1,37 @@
+@startuml
+skinparam participantStyle rectangle
+skinparam wrapWidth 220
+skinparam maxMessageSize 120
+
+actor Client
+participant PPS as "PPS Service"
+participant BS as "BS Service"
+queue AMQ as "ActiveMQ Broker"
+participant FCS as "FCS Service"
+
+' 1. Client initiates payment (REST)
+Client -> PPS : POST /api/v1/payments (JSON)
+activate PPS
+PPS -> BS : POST /api/v1/broker/process-payment (JSON)
+
+' 2. BS sends to FCS via JMS (XML)
+activate BS
+BS -> AMQ : send XML to bs.fcs.queue
+
+' 3. FCS performs fraud check (JMS XML)
+AMQ -> FCS : XML from bs.fcs.queue
+activate FCS
+FCS -> FCS : unmarshal(XML) + fraud checks
+FCS -> AMQ : send XML to fcs.bs.queue
+deactivate FCS
+
+' 4. BS receives result and responds to PPS
+AMQ -> BS : XML from fcs.bs.queue
+BS -> BS : unmarshal(XML) + map to JSON
+BS --> PPS : 200 OK (JSON)
+deactivate BS
+
+' 5. PPS returns result to client
+PPS --> Client : 200 OK (JSON)
+deactivate PPS
+@enduml

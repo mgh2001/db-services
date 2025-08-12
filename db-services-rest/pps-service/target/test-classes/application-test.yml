@@ -1,0 +1,32 @@
+spring:
+  profiles:
+    active: test
+  
+  # Test configuration
+  application:
+    name: pps-service-test
+
+# Test-specific broker service URL
+pps:
+  bs:
+    url: http://localhost:8081
+    endpoint: /api/v1/broker/process-payment
+
+# Logging for tests
+logging:
+  level:
+    com.bank.fraud: DEBUG
+    org.springframework.web: DEBUG
+    org.apache.camel: DEBUG
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+
+# Actuator endpoints for testing
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always 

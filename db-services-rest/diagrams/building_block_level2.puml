@@ -1,0 +1,92 @@
+@startuml
+' --- Layout & Styling for better preview ---
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam Shadowing true
+skinparam RoundCorner 12
+skinparam ArrowThickness 1.2
+skinparam wrapWidth 220
+skinparam maxMessageSize 120
+
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #9CA3AF
+}
+
+skinparam component {
+  BackgroundColor #F9FAFB
+  BorderColor #6B7280
+  FontColor #111827
+  BackgroundColor<<app>> #EEF2FF
+  BorderColor<<app>> #4F46E5
+  BackgroundColor<<controller>> #ECFEFF
+  BorderColor<<controller>> #0891B2
+  BackgroundColor<<service>> #F0FDF4
+  BorderColor<<service>> #10B981
+  BackgroundColor<<routes>> #FFF7ED
+  BorderColor<<routes>> #F97316
+  BackgroundColor<<shared>> #F5F3FF
+  BorderColor<<shared>> #7C3AED
+}
+
+left to right direction
+
+title Building Block Level-2 (REST variant)
+
+'=== Actors & Platform ===
+actor Client
+queue "ActiveMQ Broker\n(JMS)" as AMQ <<jms>>
+
+'=== PPS Service ===
+package "PPS Service" {
+  [PpsApplication] <<app>>
+  [PaymentController] <<controller>>
+  [PaymentService] <<service>>
+}
+
+'=== BS Service ===
+package "BS Service" {
+  [BsApplication] <<app>>
+  [BrokerController] <<controller>>
+  [BrokerService] <<service>>
+  [BrokerRoutes] <<routes>>
+}
+
+'=== FCS Service ===
+package "FCS Service" {
+  [FcsApplication] <<app>>
+  [FraudCheckRoutes] <<routes>>
+  [BlacklistService] <<service>>
+}
+
+'=== Common Library ===
+package "Common Library" {
+  [Domain Models] <<shared>>
+  [JAXB Adapters] <<shared>>
+  [Camel Config] <<shared>>
+}
+
+'=== Interactions ===
+Client --> PaymentController : REST (JSON)
+PaymentController --> PaymentService : process()
+PaymentService --> BrokerController : REST (JSON)\nPOST /api/v1/broker/process-payment
+
+BrokerRoutes <-- AMQ : fcs.bs.queue (XML)
+BrokerRoutes --> BrokerService : deliver result
+
+BrokerService --> AMQ : bs.fcs.queue (XML)
+
+FraudCheckRoutes <-- AMQ : bs.fcs.queue (XML)
+FraudCheckRoutes --> BlacklistService : check()
+BlacklistService --> FraudCheckRoutes : result
+FraudCheckRoutes --> AMQ : fcs.bs.queue (XML)
+
+'=== Dependencies to Common ===
+PaymentService ..> [Domain Models]
+BrokerService  ..> [Domain Models]
+FraudCheckRoutes ..> [Domain Models]
+FraudCheckRoutes ..> [JAXB Adapters]
+BrokerRoutes ..> [Camel Config]
+FraudCheckRoutes ..> [Camel Config]
+
+@enduml 

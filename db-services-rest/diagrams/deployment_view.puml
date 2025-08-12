@@ -1,0 +1,31 @@
+@startuml
+skinparam wrapWidth 220
+skinparam maxMessageSize 120
+skinparam componentStyle rectangle
+
+node "Docker Host" {
+  node "Container: ActiveMQ" as activemq {
+    [ActiveMQ Broker]
+  }
+  node "Container: PPS" as pps {
+    [PPS Service \n Port: 8080]
+  }
+  node "Container: BS" as bs {
+    [BS Service \n Port: 8081]
+  }
+  node "Container: FCS" as fcs {
+    [FCS Service \n Port: 8082]
+  }
+}
+
+' Network links
+pps --> bs : HTTP REST (http://bs:8081)
+bs --> activemq : JMS (tcp://activemq:61616)
+fcs --> activemq : JMS (tcp://activemq:61616)
+
+' Client access
+actor Client
+Client --> pps : HTTP REST (http://host:8080)
+Client --> activemq : Web Console (http://host:8161)
+
+@enduml 

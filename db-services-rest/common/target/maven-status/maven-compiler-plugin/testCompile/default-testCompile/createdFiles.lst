@@ -1,0 +1,4 @@
+com/bank/fraud/common/util/ValidationUtil.class
+com/bank/fraud/common/model/FraudCheckResultModelTest.class
+com/bank/fraud/common/util/ValidationUtilTest.class
+com/bank/fraud/common/model/PaymentModelTest.class

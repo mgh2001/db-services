@@ -1,0 +1,53 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: bs-service
+  
+  # JMS Configuration
+  jms:
+    pub-sub-domain: false
+
+# ActiveMQ Configuration
+activemq:
+  broker:
+    url: tcp://localhost:61616
+    username: admin
+    password: admin
+
+# BS Configuration
+bs:
+  pps:
+    input:
+      queue: jms:queue:pps.bs.queue
+    output:
+      queue: jms:queue:bs.pps.queue
+  fcs:
+    input:
+      queue: jms:queue:fcs.bs.queue
+    output:
+      queue: jms:queue:bs.fcs.queue
+
+# Logging Configuration
+logging:
+  level:
+    com.bank.fraud: INFO
+    org.apache.camel: INFO
+    org.apache.activemq: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# Management and Monitoring
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    export:
+      prometheus:
+        enabled: true 

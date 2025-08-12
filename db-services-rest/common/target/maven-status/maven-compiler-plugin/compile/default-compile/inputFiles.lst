@@ -1,0 +1,8 @@
+/Users/masoud/workspace/db-services/db-services-rest/common/src/main/java/com/bank/fraud/common/model/FraudCheckResult.java
+/Users/masoud/workspace/db-services/db-services-rest/common/src/main/java/com/bank/fraud/common/config/CamelConfig.java
+/Users/masoud/workspace/db-services/db-services-rest/common/src/main/java/com/bank/fraud/common/model/ObjectFactory.java
+/Users/masoud/workspace/db-services/db-services-rest/common/src/main/java/com/bank/fraud/common/service/BlacklistService.java
+/Users/masoud/workspace/db-services/db-services-rest/common/src/main/java/com/bank/fraud/common/model/Payment.java
+/Users/masoud/workspace/db-services/db-services-rest/common/src/main/java/com/bank/fraud/common/config/JmsConfig.java
+/Users/masoud/workspace/db-services/db-services-rest/common/src/main/java/com/bank/fraud/common/model/LocalDateAdapter.java
+/Users/masoud/workspace/db-services/db-services-rest/common/src/main/java/com/bank/fraud/common/model/LocalDateTimeAdapter.java

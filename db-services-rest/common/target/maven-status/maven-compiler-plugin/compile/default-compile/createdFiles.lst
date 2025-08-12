@@ -1,0 +1,9 @@
+com/bank/fraud/common/config/CamelConfig.class
+com/bank/fraud/common/model/ObjectFactory.class
+com/bank/fraud/common/model/LocalDateAdapter.class
+com/bank/fraud/common/config/CamelConfig$1.class
+com/bank/fraud/common/config/JmsConfig.class
+com/bank/fraud/common/model/FraudCheckResult.class
+com/bank/fraud/common/service/BlacklistService.class
+com/bank/fraud/common/model/LocalDateTimeAdapter.class
+com/bank/fraud/common/model/Payment.class

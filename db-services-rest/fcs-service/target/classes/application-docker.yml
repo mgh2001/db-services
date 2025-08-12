@@ -1,0 +1,6 @@
+# ActiveMQ Configuration for Docker
+activemq:
+  broker:
+    url: tcp://activemq:61616
+    username: admin
+    password: admin 

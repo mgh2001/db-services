@@ -1,0 +1,70 @@
+@startuml
+' --- Visual polish for better preview ---
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam Shadowing true
+skinparam RoundCorner 12
+skinparam ArrowThickness 1.2
+skinparam wrapWidth 220
+skinparam maxMessageSize 120
+
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #9CA3AF
+}
+
+skinparam component {
+  BackgroundColor #F9FAFB
+  BorderColor #6B7280
+  FontColor #111827
+  BackgroundColor<<service>> #F0FDF4
+  BorderColor<<service>> #10B981
+  BackgroundColor<<shared>> #F5F3FF
+  BorderColor<<shared>> #7C3AED
+}
+
+left to right direction
+
+title Building Block Level-1 (REST variant)
+
+'=== System Context ===
+actor "External Client" as Client
+
+'=== Building Blocks ===
+[Payment Processing System] as PPS <<service>>
+[Broker System] as BS <<service>>
+[Fraud Check System] as FCS <<service>>
+queue "ActiveMQ Broker" as AMQ <<jms>>
+package "Common Library" {
+  [Domain Models] <<shared>>
+  [JAXB Adapters] <<shared>>
+  [Camel Config] <<shared>>
+}
+
+'=== External interface ===
+Client --> PPS : REST (JSON)
+
+'=== Inter-service communication ===
+PPS --> BS : REST (JSON)\nPOST /api/v1/broker/process-payment
+BS --> AMQ : bs.fcs.queue (XML)
+AMQ --> FCS : JMS XML
+FCS --> AMQ : fcs.bs.queue (XML)
+AMQ --> BS : JMS XML
+BS --> PPS : REST (JSON) response
+
+'=== Dependencies to Common ===
+PPS -.-> [Domain Models]
+BS  -.-> [Domain Models]
+FCS -.-> [Domain Models]
+FCS -.-> [JAXB Adapters]
+PPS -.-> [Camel Config]
+BS  -.-> [Camel Config]
+FCS -.-> [Camel Config]
+
+legend right
+  <b>Legend</b>
+  <<service>> Microservice
+  <<shared>> Shared library
+  <<jms>> JMS queue (ActiveMQ)
+endlegend
+@enduml 

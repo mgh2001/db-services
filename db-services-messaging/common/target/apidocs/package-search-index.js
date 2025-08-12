@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"com.bank.fraud.common.config"},{"l":"com.bank.fraud.common.model"},{"l":"com.bank.fraud.common.service"}];updateSearchResults();

@@ -1,0 +1,48 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: fcs-service
+  
+  # JMS Configuration for internal messaging with BS
+  jms:
+    pub-sub-domain: false
+
+# ActiveMQ Configuration for internal messaging
+activemq:
+  broker:
+    url: tcp://localhost:61616
+    username: admin
+    password: admin
+
+# FCS Configuration for internal messaging with BS
+fcs:
+  bs:
+    input:
+      queue: jms:queue:bs.fcs.queue
+    output:
+      queue: jms:queue:fcs.bs.queue
+
+# Logging Configuration
+logging:
+  level:
+    com.bank.fraud: INFO
+    org.apache.camel: INFO
+    org.apache.activemq: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+# Management and Monitoring
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    export:
+      prometheus:
+        enabled: true 

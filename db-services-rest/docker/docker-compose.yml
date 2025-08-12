@@ -1,0 +1,97 @@
+services:
+  # ActiveMQ Broker for internal messaging (BS ↔ FCS)
+  activemq:
+    image: apache/activemq-classic:6.1.0
+    container_name: fraud-check-activemq-rest
+    ports:
+      - "61616:61616"  # JMS
+      - "8161:8161"    # Web Console
+    environment:
+      ACTIVEMQ_ADMIN_LOGIN: admin
+      ACTIVEMQ_ADMIN_PASSWORD: admin
+    volumes:
+      - activemq-data:/data/activemq
+      - activemq-logs:/var/log/activemq
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8161/api/jolokia/read/org.apache.activemq:type=Broker,brokerName=localhost,service=Health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - fraud-check-network
+
+  # Payment Processing System
+  pps-service:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.pps
+    container_name: fraud-check-pps-rest
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - SPRING_ACTIVEMQ_BROKER_URL=tcp://activemq:61616
+      - SPRING_ACTIVEMQ_USER=admin
+      - SPRING_ACTIVEMQ_PASSWORD=admin
+      - PPS_BS_URL=http://bs-service:8081
+      - PPS_BS_ENDPOINT=/api/v1/broker/process-payment
+    depends_on:
+      activemq:
+        condition: service_healthy
+      bs-service:
+        condition: service_started
+    networks:
+      - fraud-check-network
+
+  # Broker System
+  bs-service:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.bs
+    container_name: fraud-check-bs-rest
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - SPRING_ACTIVEMQ_BROKER_URL=tcp://activemq:61616
+      - SPRING_ACTIVEMQ_USER=admin
+      - SPRING_ACTIVEMQ_PASSWORD=admin
+      - BS_FCS_OUTPUT_QUEUE=jms:queue:bs.fcs.queue
+      - BS_FCS_INPUT_QUEUE=jms:queue:fcs.bs.queue
+    depends_on:
+      activemq:
+        condition: service_healthy
+      fcs-service:
+        condition: service_started
+    networks:
+      - fraud-check-network
+
+  # Fraud Check System
+  fcs-service:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.fcs
+    container_name: fraud-check-fcs-rest
+    ports:
+      - "8082:8082"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - SPRING_ACTIVEMQ_BROKER_URL=tcp://activemq:61616
+      - SPRING_ACTIVEMQ_USER=admin
+      - SPRING_ACTIVEMQ_PASSWORD=admin
+      - FCS_BS_INPUT_QUEUE=jms:queue:bs.fcs.queue
+      - FCS_BS_OUTPUT_QUEUE=jms:queue:fcs.bs.queue
+    depends_on:
+      activemq:
+        condition: service_healthy
+    networks:
+      - fraud-check-network
+
+volumes:
+  activemq-data:
+  activemq-logs:
+
+networks:
+  fraud-check-network:
+    driver: bridge 
